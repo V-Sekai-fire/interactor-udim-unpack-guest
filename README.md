@@ -1,9 +1,13 @@
-# interactor-udim-unpack
+# interactor-udim-unpack-guest
 
 `udim.elf` unpacks UDIM tiles inside a godot-sandbox guest. It is the algorithm of
 [V-Sekai/fbx-udim-unpack](https://github.com/V-Sekai/fbx-udim-unpack) (`UdimUnpack.cpp`, `CalculateUdimTile` and
 `CalculateUdimPart`) with no FBX SDK, and it is independent of `usd.elf`. Give it UVs and the corner count of each polygon;
 it returns one tile id per polygon and the UVs folded back into 0-1.
+
+## What it is for
+
+A tool that needs one tile per material can split a UDIM mesh with it, without the FBX SDK.
 
 ## Tile edges
 
@@ -34,7 +38,7 @@ tile to the right and leaves the expected answer alone, so the real unpack retur
 CI does the same at the build level with a real input: the other precision's ELF is checked and must fail. The ELF is a build
 product, so it is not committed: ship the CI artifact.
 
-## Build, test, ship
+## Build and run
 
 **Build** (macOS, the riscv64-sysroot toolchain):
 
@@ -62,3 +66,11 @@ precision's check must fail. The ELFs are uploaded as artifacts.
 
 **Not done:** running the gate in a sandbox host, and the translated-versus-interpreted byte check (no repository builds that host in
 CI yet). Locally the `.sandbox_variant` size is confirmed only by the engine loading the ELF.
+
+## Status
+
+The `guest` workflow builds and checks both precisions. No workflow runs the gate in a sandbox host yet.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

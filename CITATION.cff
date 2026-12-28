@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: If you use this guest, cite fbx-udim-unpack, whose UDIM tile rule it ports.
-title: udim.elf -- UDIM unpack for polygon UVs (sandbox guest)
+title: interactor-udim-unpack-guest
 abstract: >-
   The UDIM unpack algorithm of fbx-udim-unpack as a godot-sandbox guest, without
   the FBX SDK. The host passes UVs and the corner count of each polygon; the guest
@@ -11,7 +11,7 @@ type: software
 authors:
   - name: V-Sekai-fire
 license: MIT
-repository-code: https://github.com/V-Sekai-fire/interactor-udim-unpack
+repository-code: https://github.com/V-Sekai-fire/interactor-udim-unpack-guest
 references:
   - type: software
     title: fbx-udim-unpack
