@@ -40,13 +40,19 @@ product, so it is not committed: ship the CI artifact.
 
 ## Build and run
 
+```sh
+tools/build.sh --precision double --out build
+```
+
+This writes one ELF for the precision, single or double, with a list of the commits it was built against and the licences of what is linked into it. It finds `contract-runtime-guest` and `repository-riscv64-sysroot` through `GUEST_RUNTIME_ROOT` and `RISCV64_SYSROOT`, or under `WEFT_ROOT`, the goal manifest's workspace.
+
 **Build** (macOS, the riscv64-sysroot toolchain):
 
 ```
 cd <riscv64-sysroot checkout>
 pixi exec -s clangxx -s lld -s cmake -s ninja -- sh -c 'cmake -S <this repo>/guest/udim -B <build dir> -G Ninja \
   -DCMAKE_BUILD_TYPE=Release -DDOUBLE_PRECISION=ON -DCMAKE_TOOLCHAIN_FILE=<sysroot>/toolchain.cmake \
-  -DSANDBOX_API=<contract-guest-runtime>/vendor/sandbox-api && cmake --build <build dir>'
+  -DSANDBOX_API=<contract-runtime-guest>/vendor/sandbox-api && cmake --build <build dir>'
 ```
 
 `-DDOUBLE_PRECISION=ON` is needed for a double-precision engine (check `.sandbox_variant` reads `SBXV 28000000`).
@@ -61,7 +67,7 @@ The built file is `<build dir>/udim`; rename it `udim.elf`. Do not commit the EL
 Run as `godot --headless --path <project> -s res://<script>.gd -- <args>` in a project where the `Sandbox` class is registered.
 
 **CI:** `.github/workflows/guest.yml` builds `udim.elf` on a clean runner in single and double precision against a pinned
-contract-guest-runtime and the riscv64 sysroot, shape-checks each (`tests/check_elf.sh`), and runs a control: the other
+contract-runtime-guest and the riscv64 sysroot, shape-checks each (`tests/check_elf.sh`), and runs a control: the other
 precision's check must fail. The ELFs are uploaded as artifacts.
 
 **Not done:** running the gate in a sandbox host, and the translated-versus-interpreted byte check (no repository builds that host in
@@ -69,7 +75,7 @@ CI yet). Locally the `.sandbox_variant` size is confirmed only by the engine loa
 
 ## Status
 
-The `guest` workflow builds and checks both precisions. No workflow runs the gate in a sandbox host yet.
+The `guest` workflow builds and checks both precisions and releases them from `main`. No workflow runs the gate in a sandbox host yet.
 
 ## Licence
 
