@@ -27,10 +27,8 @@ jobs:
       matrix:
         include:
           - precision: single
-            double_precision: "OFF"
             other: double
           - precision: double
-            double_precision: "ON"
             other: single
     steps:
       - uses: actions/checkout@v4
@@ -55,18 +53,37 @@ jobs:
       - name: The compiler targets riscv64
         run: clang++ --print-targets | grep -q riscv64
       - name: Build udim.elf (${{ matrix.precision }})
-        run: |
-          cmake -S guest/udim -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DDOUBLE_PRECISION=${{ matrix.double_precision }} \
-            -DCMAKE_TOOLCHAIN_FILE="$GITHUB_WORKSPACE/weft/riscv64-sysroot/toolchain.cmake" \
-            -DSANDBOX_API="$RUNNER_TEMP/guest-runtime/vendor/sandbox-api"
-          cmake --build build
-          cp build/udim "udim-${{ matrix.precision }}.elf"
+        env:
+          RISCV64_SYSROOT: ${{ github.workspace }}/weft/riscv64-sysroot
+          GUEST_RUNTIME_ROOT: ${{ runner.temp }}/guest-runtime
+        run: tools/build.sh --precision ${{ matrix.precision }} --out out
       - name: Shape check
-        run: tests/check_elf.sh "udim-${{ matrix.precision }}.elf" ${{ matrix.precision }}
+        run: tests/check_elf.sh "out/udim.${{ matrix.precision }}.elf" ${{ matrix.precision }}
       - name: Control (the other precision's check must fail)
-        run: "! tests/check_elf.sh \"udim-${{ matrix.precision }}.elf\" ${{ matrix.other }}"
+        run: "! tests/check_elf.sh \"out/udim.${{ matrix.precision }}.elf\" ${{ matrix.other }}"
       - uses: actions/upload-artifact@v4
         with:
-          name: udim-elf-${{ matrix.precision }}-${{ github.sha }}
-          path: udim-${{ matrix.precision }}.elf
+          name: guest-elf-${{ matrix.precision }}-${{ github.sha }}
+          path: |
+            out/*.elf
+            out/*.elf.*.txt
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: guest-elf-*-${{ github.sha }}
+          path: elfs
+          merge-multiple: true
+      - name: The release, tagged with the commit's Go pseudo-version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/release.sh elfs

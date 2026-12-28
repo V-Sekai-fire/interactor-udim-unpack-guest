@@ -40,6 +40,12 @@ product, so it is not committed: ship the CI artifact.
 
 ## Build and run
 
+```sh
+tools/build.sh --precision double --out build
+```
+
+This writes one ELF for the precision, single or double, with a list of the commits it was built against and the licences of what is linked into it. It finds `contract-runtime-guest` and `repository-riscv64-sysroot` through `GUEST_RUNTIME_ROOT` and `RISCV64_SYSROOT`, or under `WEFT_ROOT`, the goal manifest's workspace.
+
 **Build** (macOS, the riscv64-sysroot toolchain):
 
 ```
@@ -69,7 +75,7 @@ CI yet). Locally the `.sandbox_variant` size is confirmed only by the engine loa
 
 ## Status
 
-The `guest` workflow builds and checks both precisions. No workflow runs the gate in a sandbox host yet.
+The `guest` workflow builds and checks both precisions and releases them from `main`. No workflow runs the gate in a sandbox host yet.
 
 ## Licence
 
