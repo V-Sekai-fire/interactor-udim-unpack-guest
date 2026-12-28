@@ -50,7 +50,7 @@ jobs:
       - name: Guest runtime at the pinned commit
         run: |
           git init -q "$RUNNER_TEMP/guest-runtime"
-          git -C "$RUNNER_TEMP/guest-runtime" fetch -q --depth 1 https://github.com/V-Sekai-fire/contract-guest-runtime "$GUEST_RUNTIME_SHA"
+          git -C "$RUNNER_TEMP/guest-runtime" fetch -q --depth 1 https://github.com/V-Sekai-fire/contract-runtime-guest "$GUEST_RUNTIME_SHA"
           git -C "$RUNNER_TEMP/guest-runtime" checkout -q FETCH_HEAD
       - name: The compiler targets riscv64
         run: clang++ --print-targets | grep -q riscv64

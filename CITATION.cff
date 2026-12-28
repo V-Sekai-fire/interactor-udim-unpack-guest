@@ -21,8 +21,8 @@ references:
     commit: 54ecf62dd981b1afc997845de137a82006c13bb2
     license: MIT
   - type: software
-    title: contract-guest-runtime (godot-sandbox guest API, vendor/sandbox-api)
+    title: contract-runtime-guest (godot-sandbox guest API, vendor/sandbox-api)
     authors:
       - name: V-Sekai-fire
-    repository-code: https://github.com/V-Sekai-fire/contract-guest-runtime
+    repository-code: https://github.com/V-Sekai-fire/contract-runtime-guest
     commit: 7f6492fcfa563ef9dce0b207bf0fd4c6746f6494
